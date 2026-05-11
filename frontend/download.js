@@ -9,7 +9,7 @@
 //  <script src="download.js"></script>
 // ═══════════════════════════════════════════════════════════════
 
-const API_URL_DL = "http://127.0.0.1:5000/api";
+const API_URL_DL = "https://campus-iq-backend-production-070a.up.railway.app/api";
 const semMapDL   = {"1":"I","2":"II","3":"III","4":"IV","5":"V","6":"VI","7":"VII","8":"VIII"};
 
 // ───────────────────────────────────────────────────────────────

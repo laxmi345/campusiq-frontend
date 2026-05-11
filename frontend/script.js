@@ -2,7 +2,7 @@
 //  script.js — CampusIQ  (with built-in Download System)
 // ═══════════════════════════════════════════════════════════════
 
-const API_URL = "https://campusiq-backend-h03r.onrender.com/api";
+const API_URL = "https://campus-iq-backend-production-070a.up.railway.app/api";
 let currentSemester = "II", performanceChart = null, gradeChart = null, isSignUpMode = false;
 const semMap = {"1":"I","2":"II","3":"III","4":"IV","5":"V","6":"VI","7":"VII","8":"VIII"};
 const APPWRITE_ENDPOINT = "https://fra.cloud.appwrite.io/v1";
