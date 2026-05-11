@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic AI Dashboard | GGITS</title>
+    <!-- Appwrite SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/appwrite@16/dist/iife/sdk.js"></script>
+    <!-- Download Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        /* ── Downloads Page Styles ── */
+        .dl-hero {
+            background: linear-gradient(135deg, #001529 0%, #003a70 100%);
+            border-radius: 16px;
+            padding: 32px 36px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        .dl-hero-text h2 { font-family: 'Syne', sans-serif; font-size: 22px; color: #fff; margin-bottom: 6px; }
+        .dl-hero-text p  { font-size: 13px; color: rgba(255,255,255,0.5); }
+        .dl-hero-badge   { background: rgba(24,144,255,0.18); border: 1px solid rgba(24,144,255,0.3); color: #69c0ff; padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+
+        .dl-section-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 28px 0 14px;
+        }
+
+        .dl-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 10px;
+        }
+
+        .dl-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 22px 24px;
+            box-shadow: var(--card-shadow);
+            border-left: 4px solid var(--blue);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: transform 0.18s, box-shadow 0.18s;
+        }
+        .dl-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+        .dl-card.green  { border-left-color: var(--green); }
+        .dl-card.purple { border-left-color: #722ed1; }
+        .dl-card.orange { border-left-color: #fa8c16; }
+        .dl-card.red    { border-left-color: var(--red); }
+        .dl-card.navy   { border-left-color: #001529; }
+
+        .dl-card-top { display: flex; align-items: flex-start; gap: 14px; }
+        .dl-icon { font-size: 26px; line-height: 1; }
+        .dl-card-info {}
+        .dl-card-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: var(--text-main); margin-bottom: 3px; }
+        .dl-card-desc  { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+        .dl-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--navy);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: background 0.18s, transform 0.12s;
+            align-self: flex-start;
+            margin-top: 4px;
+        }
+        .dl-btn:hover     { background: #1890ff; transform: scale(1.03); }
+        .dl-btn.green     { background: var(--green); }
+        .dl-btn.green:hover  { background: #389e0d; }
+        .dl-btn.purple    { background: #722ed1; }
+        .dl-btn.purple:hover { background: #531dab; }
+        .dl-btn.orange    { background: #fa8c16; }
+        .dl-btn.orange:hover { background: #d46b08; }
+        .dl-btn.red       { background: var(--red); }
+        .dl-btn.red:hover    { background: #cf1322; }
+    </style>
+</head>
+<body>
+
+<!-- ===== LOGIN OVERLAY ===== -->
+<div id="login-overlay">
+    <div class="login-left">
+        <div class="ll-brand">
+            <div class="ll-logo">CI</div>
+            <div>
+                <div class="ll-brand-name">CampusIQ</div>
+                <div class="ll-brand-sub">GGITS Academic Platform</div>
+            </div>
+        </div>
+        <div class="ll-hero">
+            <div class="ll-tag">AI-Powered Analytics</div>
+            <h1 class="ll-h">Smart results.<br>Smarter insights.</h1>
+            <p class="ll-p">Track semester performance, detect at-risk students early, and empower faculty with real-time data across all semesters.</p>
+            <div class="ll-stats">
+                <div class="ll-stat"><span class="ll-num">6+</span><span class="ll-lbl">Semesters</span></div>
+                <div class="ll-stat"><span class="ll-num">AI</span><span class="ll-lbl">Risk Engine</span></div>
+                <div class="ll-stat"><span class="ll-num">Live</span><span class="ll-lbl">Analytics</span></div>
+            </div>
+        </div>
+        <div class="ll-footer">Built for GGITS · Powered by AI</div>
+    </div>
+
+    <div class="login-right">
+        <div class="login-box">
+            <div class="login-logo">CI</div>
+            <h2 class="login-title" id="auth-title">Welcome Back</h2>
+            <p class="login-sub" id="auth-subtitle">Sign in to your account</p>
+
+            <div class="mode-tabs">
+                <button class="mode-tab active" id="tab-login" onclick="setAuthMode(false)">Login</button>
+                <button class="mode-tab" id="tab-signup" onclick="setAuthMode(true)">Sign Up</button>
+            </div>
+
+            <div class="login-field">
+                <label>Email</label>
+                <input type="text" id="auth-email" class="auth-input" placeholder="Email or 'admin'">
+            </div>
+            <div class="login-field">
+                <label>Password</label>
+                <input type="password" id="auth-pass" class="auth-input" placeholder="Password or '1234'">
+            </div>
+
+            <button class="login-btn" id="auth-submit-btn" onclick="handleAuth()">Enter Dashboard</button>
+
+            <div class="login-divider"><span>or</span></div>
+
+            <button class="google-btn" onclick="signInWithGoogle()">
+                <svg width="18" height="18" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                Continue with Google
+            </button>
+
+            <div class="demo-hint">
+                <span>Quick access:</span> <code>admin</code> + <code>1234</code>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MAIN DASHBOARD (hidden until login) ===== -->
+<div id="main-app-container" style="display:none;">
+
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="brand-section">
+            <div class="logo-circle">CI</div>
+            <div class="brand-text">
+                <h2>CampusIQ</h2>
+            </div>
+        </div>
+
+        <nav class="nav-menu">
+            <div class="nav-item active" id="nav-overview" onclick="showView('overview')">
+                <i>📊</i> Overview
+            </div>
+            <div class="nav-item" id="nav-semester" onclick="showView('semester')">
+                <i>📉</i> Semester Analysis
+            </div>
+            <div class="nav-item" id="nav-teachers" onclick="showView('teachers')">
+                <i>👨‍🏫</i> Teachers & Subjects
+            </div>
+            <div class="nav-item" id="nav-records" onclick="showView('records')">
+                <i>📋</i> Student Records
+            </div>
+            <div class="nav-item" id="nav-insights" onclick="showView('insights')">
+                <i>💡</i> AI Insights
+            </div>
+            <!-- ✅ NEW: Downloads Nav Item -->
+            <div class="nav-item" id="nav-downloads" onclick="showView('downloads')">
+                <i>📥</i> Download Reports
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="status-indicator">
+                <span id="status-dot" class="dot-red"></span>
+                <span id="upload-status">Backend: Offline</span>
+            </div>
+            <button class="logout-btn" onclick="logoutUser()">Logout</button>
+            <button class="logout-btn" style="background:#f5222d;margin-top:8px;" onclick="clearAllData()">🗑️ Clear Data</button>
+        </div>
+    </aside>
+
+    <main class="main-app">
+
+        <!-- ===== VIEW: OVERVIEW ===== -->
+        <section id="view-overview" class="view-content">
+            <header class="header-flex">
+                <div>
+                    <h1>Academic Performance</h1>
+                    <p>Real-time analytics across all semesters</p>
+                </div>
+                <!-- Quick download button on overview -->
+                <button class="upload-btn" style="background:#001529;" onclick="downloadAllSemExcel()">📥 Download All Excel</button>
+            </header>
+
+            <div class="metrics-grid">
+                <div class="kpi-card">
+                    <span>Total Students</span>
+                    <h2 id="total-students">0</h2>
+                </div>
+                <div class="kpi-card">
+                    <span>Top SGPA</span>
+                    <h2 id="avg-cgpa">0.0</h2>
+                </div>
+                <div class="kpi-card">
+                    <span>Pass Rate</span>
+                    <h2 id="pass-rate" style="color: var(--green);">0%</h2>
+                </div>
+            </div>
+
+            <div class="visuals-row">
+                <div class="chart-container">
+                    <h3>Performance Trend</h3>
+                    <div class="canvas-wrapper"><canvas id="performanceChart"></canvas></div>
+                </div>
+                <div class="chart-container">
+                    <h3>Grade Distribution</h3>
+                    <div class="canvas-wrapper"><canvas id="gradeChart"></canvas></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== VIEW: SEMESTER ANALYSIS ===== -->
+        <section id="view-semester" class="view-content" style="display:none;">
+            <div class="header-flex">
+                <div>
+                    <h2>Semester Analysis</h2>
+                    <p>Select semester and upload result to analyze</p>
+                </div>
+                <div class="upload-section">
+                    <input type="file" id="sem-upload" hidden onchange="handleFileUpload(event)" accept=".csv,.xlsx">
+                    <button class="upload-btn" onclick="document.getElementById('sem-upload').click()">📤 Upload Excel/CSV</button>
+                </div>
+            </div>
+
+            <div class="sem-selector-boxes">
+                <button class="sem-box" onclick="loadSemData(1)">Sem 1</button>
+                <button class="sem-box active-sem" onclick="loadSemData(2)">Sem 2</button>
+                <button class="sem-box" onclick="loadSemData(3)">Sem 3</button>
+                <button class="sem-box" onclick="loadSemData(4)">Sem 4</button>
+                <button class="sem-box" onclick="loadSemData(5)">Sem 5</button>
+                <button class="sem-box" onclick="loadSemData(6)">Sem 6</button>
+                <button class="sem-box" onclick="loadSemData(7)">Sem 7</button>
+                <button class="sem-box" onclick="loadSemData(8)">Sem 8</button>
+            </div>
+
+            <div class="details-grid">
+                <div class="table-card">
+                    <h3>⚠️ Backlog Alert</h3>
+                    <div class="table-container">
+                        <table id="backlog-table">
+                            <thead><tr><th>Name</th><th>Subject</th><th>Grade</th></tr></thead>
+                            <tbody id="backlog-table-body">
+                                <tr><td colspan="3" style="text-align:center;color:#8c8c8c;">Upload data to see backlogs</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="table-card">
+                    <h3>🏆 Top Performers</h3>
+                    <div class="table-container">
+                        <table id="top-ten-table">
+                            <thead><tr><th>Rank</th><th>Name</th><th>SGPA</th></tr></thead>
+                            <tbody id="topper-table-body">
+                                <tr><td colspan="3" style="text-align:center;color:#8c8c8c;">Upload data to see rankings</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== VIEW: TEACHERS & SUBJECTS ===== -->
+        <section id="view-teachers" class="view-content" style="display:none;">
+            <div class="header-flex">
+                <div>
+                    <h2>Teacher & Subject Mapping</h2>
+                    <p>Manage faculty assignments and subject codes</p>
+                </div>
+                <div class="upload-section">
+                    <input type="file" id="teacher-excel" hidden onchange="handleTeacherUpload(event)" accept=".csv,.xlsx">
+                    <button class="upload-btn" style="background: #722ed1;" onclick="document.getElementById('teacher-excel').click()">📁 Upload Teacher Excel</button>
+                </div>
+            </div>
+
+            <div class="card" style="padding: 20px; margin-bottom: 25px; background:#fff; border-radius:12px; box-shadow:var(--card-shadow);">
+                <form id="teacher-form" onsubmit="registerTeacher(event)" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <input type="text" id="t-session" placeholder="Session (2025-26)" required>
+                    <select id="t-sem">
+                        <option value="I">Sem I</option>
+                        <option value="II">Sem II</option>
+                        <option value="III">Sem III</option>
+                        <option value="IV">Sem IV</option>
+                        <option value="V">Sem V</option>
+                        <option value="VI">Sem VI</option>
+                        <option value="VII">Sem VII</option>
+                        <option value="VIII">Sem VIII</option>
+                    </select>
+                    <input type="text" id="t-sub-code" placeholder="Subject Code" required>
+                    <input type="text" id="t-sub-name" placeholder="Subject Name" required>
+                    <input type="text" id="t-section" placeholder="Section" required>
+                    <input type="text" id="t-name" placeholder="Teacher Name" required>
+                    <input type="text" id="t-dept" placeholder="Department" required>
+                    <button type="submit" class="upload-btn" style="width: 100%;">Register Mapping</button>
+                </form>
+            </div>
+
+            <div class="table-card" style="width: 100%;">
+                <h3>Assigned Faculty List</h3>
+                <div class="table-container">
+                    <table id="teacher-table">
+                        <thead>
+                            <tr><th>Session</th><th>Sem</th><th>Code</th><th>Subject</th><th>Sec</th><th>Teacher</th><th>Dept</th></tr>
+                        </thead>
+                        <tbody id="teacher-table-body">
+                            <tr><td colspan="7" style="text-align:center;color:#8c8c8c;padding:20px;">No teachers registered yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== VIEW: AI INSIGHTS ===== -->
+        <section id="view-insights" class="view-content" style="display:none;">
+            <div class="header-flex">
+                <div>
+                    <h2>💡 AI Insights</h2>
+                    <p>Automated risk analysis and recommendations</p>
+                </div>
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                    <button class="upload-btn" onclick="generateInsights()" id="insights-btn">🤖 Generate Insights</button>
+                    <button class="upload-btn" style="background:#f5222d;" onclick="downloadInsightsPdf()">📄 Download PDF</button>
+                </div>
+            </div>
+
+            <div class="metrics-grid" style="margin-bottom: 30px;">
+                <div class="kpi-card" style="border-top-color: var(--red);">
+                    <span>High Risk Students</span>
+                    <h2 id="insight-highrisk" style="color:var(--red);">—</h2>
+                </div>
+                <div class="kpi-card" style="border-top-color: #faad14;">
+                    <span>Medium Risk</span>
+                    <h2 id="insight-medrisk" style="color:#faad14;">—</h2>
+                </div>
+                <div class="kpi-card" style="border-top-color: var(--green);">
+                    <span>Safe Students</span>
+                    <h2 id="insight-safe" style="color:var(--green);">—</h2>
+                </div>
+            </div>
+
+            <div class="table-card" style="margin-bottom: 25px;">
+                <h3>🔍 Student Risk Predictions</h3>
+                <p style="font-size:13px;color:#8c8c8c;margin-top:4px;">Based on SGPA and backlog count using AI model</p>
+                <div class="table-container">
+                    <table id="risk-table">
+                        <thead><tr><th>Name</th><th>Semester</th><th>SGPA</th><th>Backlogs</th><th>Risk Level</th></tr></thead>
+                        <tbody id="risk-table-body">
+                            <tr><td colspan="5" style="text-align:center;color:#8c8c8c;padding:30px;">Click "Generate Insights" to run AI analysis</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <h3>📋 Recommendations</h3>
+                <div id="recommendations-panel" style="padding: 20px 0;">
+                    <div style="color:#8c8c8c;text-align:center;padding:20px;">Recommendations will appear after analysis is complete.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== VIEW: STUDENT RECORDS ===== -->
+        <section id="view-records" class="view-content" style="display:none;">
+            <div class="header-flex">
+                <div>
+                    <h2>📋 Student Records</h2>
+                    <p>Semester-wise complete student data — marks, attendance, result</p>
+                </div>
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                    <button class="upload-btn" style="background:#52c41a;" onclick="toggleAddStudentForm()">➕ Add Student</button>
+                    <button class="upload-btn" style="background:#001529;" onclick="downloadCurrentSemExcel()">📥 Excel</button>
+                    <button class="upload-btn" style="background:#f5222d;" onclick="downloadCurrentSemPdf()">📄 PDF</button>
+                </div>
+            </div>
+
+            <!-- ── Manual Entry Form (hidden by default) ── -->
+            <div id="add-student-form-wrap" style="display:none; background:#fff; border-radius:14px; padding:24px; margin-bottom:22px; box-shadow:var(--card-shadow); border-left:4px solid #52c41a;">
+                <h3 style="margin-bottom:16px;font-size:15px;color:#262626;">➕ Add Student Manually</h3>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;">
+                    <div>
+                        <label class="form-label">Enrollment No *</label>
+                        <input type="text" id="mr-enroll" class="rec-input" placeholder="e.g. 0206CS221001">
+                    </div>
+                    <div>
+                        <label class="form-label">Student Name *</label>
+                        <input type="text" id="mr-name" class="rec-input" placeholder="Full name">
+                    </div>
+                    <div>
+                        <label class="form-label">Semester *</label>
+                        <select id="mr-sem" class="rec-input">
+                            <option value="I">Sem I</option>
+                            <option value="II">Sem II</option>
+                            <option value="III">Sem III</option>
+                            <option value="IV">Sem IV</option>
+                            <option value="V">Sem V</option>
+                            <option value="VI">Sem VI</option>
+                            <option value="VII">Sem VII</option>
+                            <option value="VIII">Sem VIII</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">SGPA *</label>
+                        <input type="number" id="mr-sgpa" class="rec-input" placeholder="e.g. 7.5" step="0.01" min="0" max="10">
+                    </div>
+                    <div>
+                        <label class="form-label">CGPA</label>
+                        <input type="number" id="mr-cgpa" class="rec-input" placeholder="Optional" step="0.01" min="0" max="10">
+                    </div>
+                    <div>
+                        <label class="form-label">Attendance %</label>
+                        <input type="number" id="mr-attendance" class="rec-input" placeholder="Optional e.g. 85" step="0.1" min="0" max="100">
+                    </div>
+                    <div>
+                        <label class="form-label">Midterm Marks</label>
+                        <input type="number" id="mr-midterm" class="rec-input" placeholder="Optional e.g. 42" min="0">
+                    </div>
+                    <div>
+                        <label class="form-label">Backlogs (count)</label>
+                        <input type="number" id="mr-backlogs" class="rec-input" placeholder="0" min="0" value="0">
+                    </div>
+                    <div style="grid-column:1/-1;">
+                        <label class="form-label">Failed Subjects (comma separated)</label>
+                        <input type="text" id="mr-failsub" class="rec-input" placeholder="e.g. BT201, CS301 (leave blank if none)">
+                    </div>
+                </div>
+                <div style="display:flex;gap:12px;margin-top:18px;justify-content:flex-end;">
+                    <button class="upload-btn" style="background:#f0f0f0;color:#595959;" onclick="toggleAddStudentForm()">Cancel</button>
+                    <button class="upload-btn" style="background:#52c41a;" onclick="submitManualRecord()">✅ Save Student</button>
+                </div>
+            </div>
+
+            <div class="sem-selector-boxes" id="records-sem-boxes">
+                <button class="sem-box active-sem" onclick="loadRecords(1)">Sem 1</button>
+                <button class="sem-box" onclick="loadRecords(2)">Sem 2</button>
+                <button class="sem-box" onclick="loadRecords(3)">Sem 3</button>
+                <button class="sem-box" onclick="loadRecords(4)">Sem 4</button>
+                <button class="sem-box" onclick="loadRecords(5)">Sem 5</button>
+                <button class="sem-box" onclick="loadRecords(6)">Sem 6</button>
+                <button class="sem-box" onclick="loadRecords(7)">Sem 7</button>
+                <button class="sem-box" onclick="loadRecords(8)">Sem 8</button>
+            </div>
+
+            <div class="records-topbar">
+                <div class="records-stats">
+                    <span class="rstat">Total: <strong id="rec-total">0</strong></span>
+                    <span class="rstat pass">Pass: <strong id="rec-pass">0</strong></span>
+                    <span class="rstat fail">Backlog: <strong id="rec-backlog">0</strong></span>
+                </div>
+                <div class="records-search-wrap">
+                    <input type="text" id="records-search" placeholder="🔍  Search by name or enrollment..." oninput="filterRecords()" />
+                </div>
+            </div>
+
+            <div class="table-card" style="width:100%;margin-top:20px;">
+                <div class="table-container" id="records-table-wrap">
+                    <table id="records-table">
+                        <thead id="records-thead">
+                            <tr><th colspan="6" style="text-align:center;color:#8c8c8c;">Select a semester to load records</th></tr>
+                        </thead>
+                        <tbody id="records-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== VIEW: DOWNLOADS ===== -->
+        <section id="view-downloads" class="view-content" style="display:none;">
+
+            <!-- Hero Banner -->
+            <div class="dl-hero">
+                <div class="dl-hero-text">
+                    <h2>📥 Download Reports</h2>
+                    <p>Export student data, AI insights, and Power BI ready files in Excel &amp; PDF format</p>
+                </div>
+                <div class="dl-hero-badge">6 Export Options</div>
+            </div>
+
+            <!-- Section 1: Excel Downloads -->
+            <div class="dl-section-title">📊 Excel Downloads</div>
+            <div class="dl-cards-grid">
+
+                <div class="dl-card green">
+                    <div class="dl-card-top">
+                        <div class="dl-icon">📗</div>
+                        <div class="dl-card-info">
+                            <div class="dl-card-title">Current Semester Excel</div>
+                            <div class="dl-card-desc">Downloads the currently selected semester's student records — name, SGPA, attendance, backlogs, status.</div>
+                        </div>
+                    </div>
+                    <button class="dl-btn green" onclick="downloadCurrentSemExcel()">⬇ Download Excel</button>
+                </div>
+
+                <div class="dl-card">
+                    <div class="dl-card-top">
+                        <div class="dl-icon">📘</div>
+                        <div class="dl-card-info">
+                            <div class="dl-card-title">All Semesters Excel</div>
+                            <div class="dl-card-desc">One Excel file with a Summary sheet + individual sheets for every semester uploaded in the system.</div>
+                        </div>
+                    </div>
+                    <button class="dl-btn" onclick="downloadAllSemExcel()">⬇ Download All Excel</button>
+                </div>
+
+                <div class="dl-card purple">
+                    <div class="dl-card-top">
+                        <div class="dl-icon">🔮</div>
+                        <div class="dl-card-info">
+                            <div class="dl-card-title">Power BI Ready CSV</div>
+                            <div class="dl-card-desc">Flat CSV with all semesters combined — import directly into Power BI, Tableau, or Excel pivot tables.</div>
+                        </div>
+                    </div>
+                    <button class="dl-btn purple" onclick="downloadPowerBiCsv()">⬇ Download CSV</button>
+                </div>
+
+            </div>
+
+            <!-- Section 2: PDF Downloads -->
+            <div class="dl-section-title">📄 PDF Downloads</div>
+            <div class="dl-cards-grid">
+
+                <div class="dl-card orange">
+                    <div class="dl-card-top">
+                        <div class="dl-icon">📑</div>
+                        <div class="dl-card-info">
+                            <div class="dl-card-title">Current Semester PDF</div>
+                            <div class="dl-card-desc">Print-ready PDF of the selected semester's student records with color-coded pass/backlog status.</div>
+                        </div>
+                    </div>
+                    <button class="dl-btn orange" onclick="downloadCurrentSemPdf()">⬇ Download PDF</button>
+                </div>
+
+                <div class="dl-card red">
+                    <div class="dl-card-top">
+                        <div class="dl-icon">🤖</div>
+                        <div class="dl-card-info">
+                            <div class="dl-card-title">AI Insights PDF</div>
+                            <div class="dl-card-desc">Risk analysis report — High / Medium / Safe student classification with recommendations. Auto-generated by AI.</div>
+                        </div>
+                    </div>
+                    <button class="dl-btn red" onclick="downloadInsightsPdf()">⬇ Download Insights PDF</button>
+                </div>
+
+                <div class="dl-card navy">
+                    <div class="dl-card-top">
+                        <div class="dl-icon">📚</div>
+                        <div class="dl-card-info">
+                            <div class="dl-card-title">Full Academic Report PDF</div>
+                            <div class="dl-card-desc">Complete multi-page PDF — summary table + every semester's student records in one professional document.</div>
+                        </div>
+                    </div>
+                    <button class="dl-btn" onclick="downloadFullReportPdf()">⬇ Download Full Report</button>
+                </div>
+
+            </div>
+
+            <!-- Quick Note -->
+            <div style="margin-top:28px;padding:16px 20px;background:#fff;border-radius:12px;border-left:4px solid #faad14;box-shadow:var(--card-shadow);font-size:13px;color:#595959;">
+                <strong style="color:#d46b08;">💡 Note:</strong> &nbsp;Excel/PDF downloads require backend to be online. Make sure Flask server is running at <code style="background:#f5f5f5;padding:2px 6px;border-radius:4px;">localhost:5000</code> before downloading.
+            </div>
+
+        </section>
+
+    </main>
+</div><!-- end main-app-container -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
