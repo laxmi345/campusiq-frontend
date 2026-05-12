@@ -385,7 +385,7 @@ async function clearAllData() {
 // ── DASHBOARD INIT ──
 async function initDashboard() {
     try {
-        const check = await fetch("http://127.0.0.1:5000/");
+       const check = await fetch("https://campus-iq-backend-production-070a.up.railway.app/");
         if (check.ok) {
             document.getElementById('upload-status').innerText = "Backend: Online";
             document.getElementById('status-dot').style.background = "#52c41a";
