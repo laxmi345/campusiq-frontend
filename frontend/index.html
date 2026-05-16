@@ -136,11 +136,11 @@
 
             <div class="login-field">
                 <label>Email</label>
-                <input type="text" id="auth-email" class="auth-input" placeholder="Email or 'admin'">
+                <input type="text" id="auth-email" class="auth-input" placeholder="Enter your email">
             </div>
             <div class="login-field">
                 <label>Password</label>
-                <input type="password" id="auth-pass" class="auth-input" placeholder="Password or '1234'">
+                <input type="password" id="auth-pass" class="auth-input" placeholder="Enter your password">
             </div>
 
             <button class="login-btn" id="auth-submit-btn" onclick="handleAuth()">Enter Dashboard</button>
@@ -156,10 +156,6 @@
                 </svg>
                 Continue with Google
             </button>
-
-            <div class="demo-hint">
-                <span>Quick access:</span> <code>admin</code> + <code>1234</code>
-            </div>
         </div>
     </div>
 </div>
@@ -594,7 +590,7 @@
 
             <!-- Quick Note -->
             <div style="margin-top:28px;padding:16px 20px;background:#fff;border-radius:12px;border-left:4px solid #faad14;box-shadow:var(--card-shadow);font-size:13px;color:#595959;">
-                <strong style="color:#d46b08;">💡 Note:</strong> &nbsp;Excel/PDF downloads require backend to be online. Make sure Flask server is running at <code style="background:#f5f5f5;padding:2px 6px;border-radius:4px;">localhost:5000</code> before downloading.
+                <strong style="color:#d46b08;">💡 Note:</strong> &nbsp;Excel/PDF downloads require backend to be online. Backend must be online (Railway). Check the status indicator in the sidebar.
             </div>
 
         </section>
