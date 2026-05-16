@@ -1,4 +1,4 @@
-// ═══════════════════════════════════════════════════════════════
+/// ═══════════════════════════════════════════════════════════════
 //  script.js — CampusIQ
 // ═══════════════════════════════════════════════════════════════
 
@@ -8,6 +8,16 @@ const semMap = {"1":"I","2":"II","3":"III","4":"IV","5":"V","6":"VI","7":"VII","
 const APPWRITE_ENDPOINT = "https://fra.cloud.appwrite.io/v1";
 const APPWRITE_PROJECT  = "69f1855b00380e5b97ca";
 let _appwriteClient = null, _appwriteAccount = null;
+
+// ── XSS PROTECTION ──
+function esc(s) {
+    return (s || '').toString()
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
 
 // ── APPWRITE INIT ──
 function initAppwrite() {
@@ -178,7 +188,7 @@ async function loadTeacherTable() {
             <td>${t['SUBJECT CODE']||t.sub_code||'—'}</td>
             <td>${t['SUBJECT NAME']||t.sub_name||'—'}</td>
             <td>${t['SECTION']||t.section||'—'}</td>
-            <td><strong>${t['TEACHER NAME']||t.teacher||'—'}</strong></td>
+            <td><strong>${esc(t['TEACHER NAME']||t.teacher||'—')}</strong></td>
             <td>${t['DEPARTMENT']||t.dept||'—'}</td>
         </tr>`).join('');
     } catch (e) { console.error("Teacher load error", e); }
@@ -246,7 +256,7 @@ function updateKPICards(s) {
 function updateTopperTable(toppers) {
     const el = document.getElementById('topper-table-body');
     if (el) el.innerHTML = toppers.slice(0, 10).map((s, i) =>
-        `<tr><td><strong>#${i+1}</strong></td><td>${s.name}</td><td><strong>${parseFloat(s.sgpa).toFixed(2)}</strong></td></tr>`
+        `<tr><td><strong>#${i+1}</strong></td><td>${esc(s.name)}</td><td><strong>${parseFloat(s.sgpa).toFixed(2)}</strong></td></tr>`
     ).join('');
 }
 
@@ -258,7 +268,7 @@ function updateBacklogTable(backlogs) {
         return;
     }
     el.innerHTML = [...backlogs].sort((a, b) => b.backlogs - a.backlogs).map(s => `<tr>
-        <td>${s.name}</td>
+        <td>${esc(s.name)}</td>
         <td>
             <span style="background:#fff1f0;color:#f5222d;padding:2px 8px;border-radius:10px;font-weight:700;margin-right:6px;">${s.backlogs}</span>
             <span style="font-size:12px;color:#666;">${s.fail_subject !== 'None' && s.fail_subject !== 'N/A' ? s.fail_subject : '—'}</span>
@@ -373,7 +383,7 @@ async function generateInsights() {
         ];
         document.getElementById('risk-table-body').innerHTML = rows.length
             ? rows.map(s => `<tr>
-                <td>${s.name||'—'}</td>
+                <td>${esc(s.name)||'—'}</td>
                 <td>Sem ${s.semester}</td>
                 <td><strong>${parseFloat(s.sgpa).toFixed(2)}</strong></td>
                 <td>${s.backlogs > 0
@@ -523,8 +533,8 @@ function _renderRecordRows(rows, hasCgpa, hasAttendance, hasMidterm, hasFailDeta
             onmouseout="this.style.background='#fff1f0';this.style.color='#f5222d'">🗑</button>`;
         let row = `<tr>
             <td style="color:#8c8c8c;font-size:12px;">${i+1}</td>
-            <td style="font-family:monospace;font-size:12px;">${s.enrollment || '—'}</td>
-            <td><strong>${s.name}</strong></td>
+            <td style="font-family:monospace;font-size:12px;">${esc(s.enrollment) || '—'}</td>
+            <td><strong>${esc(s.name)}</strong></td>
             <td><strong style="color:var(--navy)">${parseFloat(s.sgpa || 0).toFixed(2)}</strong></td>`;
         if (hasCgpa)       row += `<td>${s.cgpa != null ? parseFloat(s.cgpa).toFixed(2) : '—'}</td>`;
         if (hasAttendance) row += attCell;
